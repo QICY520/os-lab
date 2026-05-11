@@ -1,2 +1,8 @@
 [build]
 target = "riscv64gc-unknown-none-elf"
+
+# 阶段 2：使用链接脚本，将内核布局固定到 0x80200000 起（与 QEMU loader 一致）
+[target.riscv64gc-unknown-none-elf]
+rustflags = [
+    "-C", "link-arg=-Tsrc/linker.ld",
+]
