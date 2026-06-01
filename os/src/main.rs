@@ -3,17 +3,35 @@
 
 #[macro_use]
 mod console;
+mod lang_items;
+mod sbi;
+mod syscall;
+mod trap;
+mod config;
+mod loader;
+mod task;
 
-use core::panic::PanicInfo;
+use core::arch::global_asm;
 
-#[panic_handler]
-fn panic(_info: &PanicInfo) -> ! {
-    loop {}
+global_asm!(include_str!("entry.asm"));
+global_asm!(include_str!("link_app.S"));
+
+fn clear_bss() {
+    extern "C" {
+        fn sbss();
+        fn ebss();
+    }
+    let sbss_ptr = sbss as *const () as usize;
+    let ebss_ptr = ebss as *const () as usize;
+    (sbss_ptr..ebss_ptr).for_each(|a| unsafe { (a as *mut u8).write_volatile(0) });
 }
 
 #[no_mangle]
-extern "C" fn _start() -> ! {
-    println!("Hello, world!");
-    println!("23301002");
-    crate::console::sys_exit(0)
+pub fn rust_main() -> ! {
+    clear_bss();
+    println!("[kernel] Hello, world!");
+    trap::init();
+    loader::load_apps();
+    task::run_first_task();
+    panic!("Unreachable in rust_main!");
 }
