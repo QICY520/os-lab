@@ -1,2 +1,5 @@
 # Rust build output (do not commit)
 **/target/
+
+# OpenSBI firmware (teacher-provided, keep locally only)
+bootloader/opensbi.bin
